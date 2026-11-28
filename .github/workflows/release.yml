@@ -155,9 +155,44 @@ jobs:
           path: dist/jira-relay-macos.zip
           retention-days: 1
 
+  build-static:
+    name: Build Static HTML Bundle
+    needs: [ci-gate]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static bundle
+        run: npm run build:static
+        env:
+          NEXT_PUBLIC_BASE_PATH: ''
+
+      - name: Package static bundle into Zip
+        run: |
+          cd out
+          zip -r ../JIRA-ETL-Dashboard-static.zip .
+
+      - name: Upload Static Bundle Artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: static-bundle
+          path: JIRA-ETL-Dashboard-static.zip
+          retention-days: 1
+
   publish-release:
     name: Publish GitHub Release
-    needs: [build-macos, build-windows, build-relay-exe, build-relay-macos]
+    needs: [build-macos, build-windows, build-relay-exe, build-relay-macos, build-static]
     runs-on: ubuntu-latest
 
     steps:
@@ -178,5 +213,6 @@ jobs:
           files: |
             release-assets/JIRA-ETL-Dashboard-macOS.zip
             release-assets/JIRA ETL Dashboard.exe
+            release-assets/JIRA-ETL-Dashboard-static.zip
             release-assets/jira-relay.exe
             release-assets/jira-relay-macos.zip
