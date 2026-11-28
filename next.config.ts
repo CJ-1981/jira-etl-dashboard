@@ -32,6 +32,10 @@ const nextConfig: NextConfig = {
   // Enable typed routes for better TypeScript support
   typedRoutes: true,
 
+  experimental: {
+    agentUpgrade: 'security',
+  },
+
   // Turbopack configuration to silence Next.js 16 errors
   turbopack: {
     root: process.cwd(),
